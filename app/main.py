@@ -1,11 +1,18 @@
 from __future__ import annotations
 
+import json
 import os
-import time
 import signal
-import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 RUNNING = True
+START_TS = time.time()
+LAST_HEARTBEAT_TS = 0.0
+
+HOST = "0.0.0.0"
+PORT = 7070
 
 def shutdown(signum, frame):
     global RUNNING
@@ -15,12 +22,54 @@ def shutdown(signum, frame):
 signal.signal(signal.SIGINT, shutdown)
 signal.signal(signal.SIGTERM, shutdown)
 
+class HealthHandler(BaseHTTPRequestHandler):
+    def _send(self, code: int, payload: dict):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path in ("/health", "/healthz"):
+            payload = {
+                "ok": True,
+                "service": "red",
+                "pid": os.getpid(),
+                "uptime_s": round(time.time() - START_TS, 3),
+                "last_heartbeat_s_ago": round(time.time() - LAST_HEARTBEAT_TS, 3) if LAST_HEARTBEAT_TS else None,
+            }
+            self._send(200, payload)
+        else:
+            self._send(404, {"ok": False, "error": "not_found", "path": self.path})
+
+    def log_message(self, format, *args):
+        return
+
+def run_health_server():
+    print("[red] starting health server thread")
+    httpd = HTTPServer((HOST, PORT), HealthHandler)
+    print(f"[red] health server listening on http://{HOST}:{PORT}/health")
+
+    httpd.timeout = 1
+    while RUNNING:
+        httpd.handle_request()
+
+    httpd.server_close()
+    print("[red] health server stopped")
+
 def main():
+    global LAST_HEARTBEAT_TS
+
     print("[red] booting Red core")
-    print("[red] pid:", os.getpid() if hasattr(os, "getpid") else "unknown")
+    print("[red] pid:", os.getpid())
+
+    t = threading.Thread(target=run_health_server, daemon=True)
+    t.start()
 
     while RUNNING:
-        # Heartbeat loop (placeholder)
+        LAST_HEARTBEAT_TS = time.time()
         print("[red] heartbeat")
         time.sleep(5)
 

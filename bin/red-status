@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+URL="http://127.0.0.1:7070/health"
+
+for i in {1..8}; do
+  if curl -fsS "$URL" >/dev/null 2>&1; then
+    curl -fsS "$URL" | (command -v jq >/dev/null && jq . || cat)
+    exit 0
+  fi
+  sleep 1
+done
+
+echo "red: health endpoint not responding at $URL" >&2
+exit 1
