@@ -1,0 +1,31 @@
+version: 1
+
+qdrant:
+  host: "qdrant.service"
+  port: 6333
+  collection: "red_memory"
+
+embeddings:
+  model: "nomic-embed-text:latest"
+  chunking:
+    max_chars: 1600
+    overlap_chars: 200
+
+ingest_rules:
+  include:
+    - "docs/**"
+    - "red/modules/**"
+    - "red/runtime/**"
+    - "logs/**"
+  exclude:
+    - "red/core/**"
+    - "**/.git/**"
+    - "**/secrets/**"
+    - "**/*.key"
+    - "**/*.pem"
+    - "**/*.env"
+
+retrieval:
+  top_k: 8
+  min_score: 0.25
+  cite_sources: true

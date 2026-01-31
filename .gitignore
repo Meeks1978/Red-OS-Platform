@@ -1,0 +1,55 @@
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+
+# ---- Secrets / env ----
+.env
+.env.*
+*.key
+*.pem
+*.p12
+secrets/
+**/secrets/
+
+# ---- Runtime state (should NOT be versioned) ----
+runtime/state.json
+runtime/*.db
+runtime/*.sqlite
+runtime/*.sqlite3
+runtime/cache/
+runtime/tmp/
+
+# ---- Logs / artifacts (should NOT be versioned) ----
+logs/
+sandbox/artifacts/
+sandbox/worktrees/
+sandbox/tmp/
+
+# ---- Models / large assets (keep out of git) ----
+models/
+
+# ---- Voice / TTS generated assets ----
+voice/tts/
+voice/voices/
+voice/**/piper/
+voice/**/*.onnx
+voice/**/*.ort
+voice/**/*.bin
+voice/**/*.so
+voice/**/*.tar.gz
