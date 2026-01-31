@@ -1,0 +1,63 @@
+############################################
+# Red OS – Canonical .gitignore
+# Purpose: prevent secrets, runtime state,
+# and experimental artifacts from ever
+# becoming source-of-truth.
+############################################
+
+# ----------------------------
+# Runtime configuration (NEVER commit)
+# ----------------------------
+red/runtime/config.yaml
+red/runtime/*.local.yaml
+
+# ----------------------------
+# Secrets & credentials
+# ----------------------------
+**/.env
+**/.env.*
+**/*.key
+**/*.pem
+**/*.crt
+**/*.p12
+**/*.keystore
+**/secrets/**
+**/credentials/**
+
+# ----------------------------
+# Sandbox & experimentation
+# ----------------------------
+red/sandbox/artifacts/**
+red/sandbox/worktrees/**
+red/sandbox/tmp/**
+
+# ----------------------------
+# Logs & telemetry
+# ----------------------------
+logs/**
+*.log
+
+# ----------------------------
+# Local state / caches
+# ----------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.cache/
+.qdrant/
+.ollama/
+
+# ----------------------------
+# OS / Editor noise
+# ----------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# ----------------------------
+# GitHub / CI local overrides
+# ----------------------------
+.github/local/**
