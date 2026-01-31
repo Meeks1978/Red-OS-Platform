@@ -68,6 +68,10 @@ def main():
     t = threading.Thread(target=run_health_server, daemon=True)
     t.start()
 
+# --- start API server ---
+    from app.api import start_api
+    threading.Thread(target=start_api, daemon=True).start()
+
     while RUNNING:
         LAST_HEARTBEAT_TS = time.time()
         print("[red] heartbeat")
@@ -77,3 +81,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
