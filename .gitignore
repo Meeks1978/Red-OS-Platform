@@ -29,6 +29,20 @@ venv/
 secrets/
 **/secrets/
 
+# python junk
+__pycache__/
+*.pyc
+
+# runtime / generated
+bin/
+logs/
+runtime/
+copilot/presence/voice/tmp/
+copilot/presence/voice/tts/
+copilot/presence/voice/voices/
+agent/sandbox/artifacts/
+agent/sandbox/worktrees/
+
 # ---- Runtime state (should NOT be versioned) ----
 runtime/state.json
 runtime/*.db
