@@ -7,6 +7,8 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+from core.pillars import compute_pillars
+
 RUNNING = True
 START_TS = time.time()
 LAST_HEARTBEAT_TS = 0.0
@@ -41,6 +43,13 @@ class HealthHandler(BaseHTTPRequestHandler):
                 "last_heartbeat_s_ago": round(time.time() - LAST_HEARTBEAT_TS, 3) if LAST_HEARTBEAT_TS else None,
             }
             self._send(200, payload)
+
+
+        elif self.path == "/health/pillars":
+            payload = compute_pillars()
+            self._send(200, payload)
+
+
         else:
             self._send(404, {"ok": False, "error": "not_found", "path": self.path})
 
@@ -49,7 +58,11 @@ class HealthHandler(BaseHTTPRequestHandler):
 
 def run_health_server():
     print("[red] starting health server thread")
-    httpd = HTTPServer((HOST, PORT), HealthHandler)
+
+    class ReusableHTTPServer(HTTPServer):
+        allow_reuse_address = True
+
+    httpd = ReusableHTTPServer((HOST, PORT), HealthHandler)
     print(f"[red] health server listening on http://{HOST}:{PORT}/health")
 
     httpd.timeout = 1
@@ -69,8 +82,8 @@ def main():
     t.start()
 
 # --- start API server ---
-    from app.api import start_api
-    threading.Thread(target=start_api, daemon=True).start()
+#   from app.api import start_api
+#   threading.Thread(target=start_api, daemon=True).start()
 
     while RUNNING:
         LAST_HEARTBEAT_TS = time.time()
