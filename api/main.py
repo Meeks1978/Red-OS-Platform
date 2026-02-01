@@ -35,6 +35,8 @@ class HealthHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        global LAST_PRESENCE_TS
+        LAST_PRESENCE_TS = time.time()
         if self.path in ("/health", "/healthz"):
             payload = {
                 "ok": True,
@@ -52,6 +54,7 @@ class HealthHandler(BaseHTTPRequestHandler):
             payload = compute_pillars(
                 start_ts=START_TS,
                 last_heartbeat_ts=LAST_HEARTBEAT_TS,
+                last_presence_ts=LAST_PRESENCE_TS,
                 host="127.0.0.1",
                 health_port=PORT,
             )
@@ -61,15 +64,18 @@ class HealthHandler(BaseHTTPRequestHandler):
             self._send(404, {"ok": False, "error": "not_found", "path": self.path})
 
     def do_POST(self):
+        global LAST_PRESENCE_TS
+        LAST_PRESENCE_TS = time.time()
         if self.path != "/v1/execute":
             self._send(404, {"ok": False, "error": "not_found", "path": self.path})
             return
 
         pillars_payload = compute_pillars(
-            start_ts=START_TS,
-            last_heartbeat_ts=LAST_HEARTBEAT_TS,
-            host="127.0.0.1",
-            health_port=PORT,
+           start_ts=START_TS,
+           last_heartbeat_ts=LAST_HEARTBEAT_TS,
+           last_presence_ts=LAST_PRESENCE_TS,
+           host="127.0.0.1",
+           health_port=PORT,
         )
 
         allowed, gate = gate_execute(pillars_payload)

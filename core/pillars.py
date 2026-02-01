@@ -52,10 +52,20 @@ def compute_pillars(
     *,
     start_ts: float | None = None,
     last_heartbeat_ts: float | None = None,
+    last_presence_ts: float | None = None,
     host: str = "127.0.0.1",
     health_port: int = 7070,
 ) -> Dict[str, Any]:
     now = time.time()
+    presence_age_s = round(now - last_presence_ts, 3) if last_presence_ts else None
+
+    if presence_age_s is None:
+        presence_score = 50
+        presence_reason = "no_presence_yet"
+    else:
+        # 100 if <=10s, then decay 1 point/sec until floor 40
+        presence_score = _clamp(100 - max(0.0, presence_age_s - 10.0) * 1.0, lo=40, hi=100)
+        presence_reason = "recent" if presence_age_s <= 10 else "stale"
 
     uptime_s = round(now - start_ts, 3) if start_ts else None
     hb_age_s = round(now - last_heartbeat_ts, 3) if last_heartbeat_ts else None
@@ -88,7 +98,10 @@ def compute_pillars(
         "agency": {"score": 100, "signals": {"placeholder": True}},
         "governance": {"score": governance_score, "signals": {"git_state": git_state}},
         "awareness": {"score": awareness_score, "signals": {"health_port": health_port, "tcp_ok": port_ok}},
-        "presence": {"score": 100, "signals": {"placeholder": True}},
+        "presence": {
+            "score": presence_score,
+            "signals": {"presence_age_s": presence_age_s, "reason": presence_reason},
+        },
         "intentionality": {"score": 100, "signals": {"placeholder": True}},
         "adaptation": {"score": 100, "signals": {"placeholder": True}},
         "embodiment": {"score": 100, "signals": {"placeholder": True}},
