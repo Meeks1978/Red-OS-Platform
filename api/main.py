@@ -46,7 +46,12 @@ class HealthHandler(BaseHTTPRequestHandler):
 
 
         elif self.path == "/health/pillars":
-            payload = compute_pillars()
+            payload = compute_pillars(
+                start_ts=START_TS,
+                last_heartbeat_ts=LAST_HEARTBEAT_TS,
+                host="127.0.0.1",
+                health_port=PORT,
+        )
             self._send(200, payload)
 
 
@@ -89,6 +94,14 @@ def main():
         LAST_HEARTBEAT_TS = time.time()
         print("[red] heartbeat")
         time.sleep(5)
+    # write a simple git dirty flag for governance scoring
+    try:
+        os.makedirs("runtime", exist_ok=True)
+        dirty = os.system("git diff --quiet && git diff --cached --quiet") != 0
+        with open("runtime/git_dirty.flag", "w", encoding="utf-8") as f:
+            f.write("dirty" if dirty else "clean")
+    except Exception:
+        pass
 
     print("[red] clean shutdown")
 
