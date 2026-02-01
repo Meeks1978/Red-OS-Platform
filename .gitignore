@@ -5,6 +5,8 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+*.save
+*.save.*
 
 # ---- Python ----
 __pycache__/
@@ -34,6 +36,8 @@ runtime/*.sqlite
 runtime/*.sqlite3
 runtime/cache/
 runtime/tmp/
+runtime/*.log
+runtime/*.json
 
 # ---- Logs / artifacts (should NOT be versioned) ----
 logs/
