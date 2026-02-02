@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: red-db
+    environment:
+      POSTGRES_DB: red
+      POSTGRES_USER: red
+      POSTGRES_PASSWORD: redpass
+    volumes:
+      - ./db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U red -d red"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  red:
+    build: .
+    container_name: red-core
+    environment:
+      RED_SERVICE_NAME: red
+      RED_DB_DSN: postgresql://red:redpass@db:5432/red
+      RED_GIT_DIRTY_FLAG: runtime/git_dirty.flag
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "7070:7070"
+    volumes:
+      - ./runtime:/opt/red/runtime
+      - ./logs:/opt/red/logs
+    restart: unless-stopped

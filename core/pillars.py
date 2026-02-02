@@ -6,7 +6,7 @@ import time
 from typing import Any, Dict, Tuple
 
 from core.continuity import continuity_summary
-
+from core.agency import agency_health
 
 PILLARS = [
     "identity",
@@ -137,7 +137,7 @@ def compute_pillars(
             "signals": cont["signals"],
         },
         "agency": {
-            "score": 100,
+            "score": 50,
             "signals": {"placeholder": True},
         },
         "governance": {
@@ -175,6 +175,12 @@ def compute_pillars(
                 "reason": trust_reason,
             },
         },
+    }
+# ---- overwrite placeholder agency with live signals ----
+    agency_signals = agency_health()
+    pillars["agency"] = {
+        "score": 100 if agency_signals.get("non_placeholder") else 50,
+        "signals": agency_signals,
     }
 
     total = sum(v["score"] for v in pillars.values())

@@ -11,6 +11,8 @@ from core.pillars import compute_pillars
 from core.governance import gate_execute
 from core.audit import append_audit_event
 from core.continuity import reconcile_on_startup
+from core.agency import create_intent, decide_intent
+
 
 RUNNING = True
 START_TS = time.time()
@@ -101,6 +103,11 @@ class HealthHandler(BaseHTTPRequestHandler):
             host="127.0.0.1",
             health_port=PORT,
         )
+        
+        intent = create_intent(
+            intent_type="execute",
+            source="http:/v1/execute"
+        )
 
         allowed, gate = gate_execute(pillars_payload)
 
@@ -116,6 +123,11 @@ class HealthHandler(BaseHTTPRequestHandler):
             pass
 
         if not allowed:
+            decide_intent(
+                intent,
+                allowed=False,
+                reason=gate
+            )
             self._send(403, {
                 "ok": False,
                 "error": "governance_denied",
@@ -123,6 +135,11 @@ class HealthHandler(BaseHTTPRequestHandler):
             })
             return
 
+        decide_intent(
+            intent,
+            allowed=True,
+            reason="governance_passed"
+        )
         self._send(501, {
             "ok": False,
             "error": "not_implemented",
