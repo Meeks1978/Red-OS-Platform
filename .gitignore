@@ -1,129 +1,9 @@
-<<<<<<< HEAD
-# ---- OS / editor ----
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
-*.swp
-*.swo
-*.save
-*.save.*
-
-# ---- Python ----
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-*.egg-info/
-.eggs/
-dist/
-build/
-.venv/
-venv/
-
-# ---- Secrets / env ----
-.env
-.env.*
-*.key
-*.pem
-*.p12
-secrets/
-**/secrets/
-
-# python junk
-__pycache__/
-*.pyc
-
-# runtime / generated
-bin/
-logs/
-runtime/
-copilot/presence/voice/tmp/
-copilot/presence/voice/tts/
-copilot/presence/voice/voices/
-agent/sandbox/artifacts/
-agent/sandbox/worktrees/
-
-# ---- Runtime state (should NOT be versioned) ----
-runtime/state.json
-runtime/*.db
-runtime/*.sqlite
-runtime/*.sqlite3
-runtime/cache/
-runtime/tmp/
-runtime/*.log
-runtime/*.json
-
-# ---- Logs / artifacts (should NOT be versioned) ----
-logs/
-sandbox/artifacts/
-sandbox/worktrees/
-sandbox/tmp/
-
-# ---- Models / large assets (keep out of git) ----
-models/
-
-# ---- Voice / TTS generated assets ----
-voice/tts/
-voice/voices/
-voice/**/piper/
-voice/**/*.onnx
-voice/**/*.ort
-voice/**/*.bin
-voice/**/*.so
-voice/**/*.tar.gz
-
-# runtime voice temp
-voice/tmp/
 ############################################
 # Red OS – Canonical .gitignore
 # Purpose: prevent secrets, runtime state,
-# and experimental artifacts from ever
-# becoming source-of-truth.
+# databases, caches, and artifacts from
+# ever becoming source-of-truth.
 ############################################
-
-# ----------------------------
-# Runtime configuration (NEVER commit)
-# ----------------------------
-red/runtime/config.yaml
-red/runtime/*.local.yaml
-
-# ----------------------------
-# Secrets & credentials
-# ----------------------------
-**/.env
-**/.env.*
-**/*.key
-**/*.pem
-**/*.crt
-**/*.p12
-**/*.keystore
-**/secrets/**
-**/credentials/**
-
-# ----------------------------
-# Sandbox & experimentation
-# ----------------------------
-red/sandbox/artifacts/**
-red/sandbox/worktrees/**
-red/sandbox/tmp/**
-
-# ----------------------------
-# Logs & telemetry
-# ----------------------------
-logs/**
-*.log
-
-# ----------------------------
-# Local state / caches
-# ----------------------------
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.cache/
-.qdrant/
-.ollama/
 
 # ----------------------------
 # OS / Editor noise
@@ -133,9 +13,85 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+*.swo
+
+# ----------------------------
+# Python
+# ----------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+
+# ----------------------------
+# Secrets & credentials (NEVER commit)
+# ----------------------------
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.key
+**/*.pem
+**/*.crt
+**/*.p12
+**/*.keystore
+secrets/
+**/secrets/**
+**/credentials/**
+
+# ----------------------------
+# Runtime state / logs / artifacts
+# ----------------------------
+runtime/
+logs/
+*.log
+
+sandbox/artifacts/
+sandbox/worktrees/
+sandbox/tmp/
+
+agent/sandbox/artifacts/
+agent/sandbox/worktrees/
+
+# If you have these paths in your repo layout, keep them ignored:
+copilot/presence/voice/tmp/
+copilot/presence/voice/tts/
+copilot/presence/voice/voices/
+
+# ----------------------------
+# Databases (CRITICAL: stop committing DB files)
+# ----------------------------
+db/
+*.sqlite
+*.sqlite3
+*.db
+
+# ----------------------------
+# Local caches / model stores
+# ----------------------------
+.cache/
+.qdrant/
+.ollama/
+models/
+
+# ----------------------------
+# Voice / TTS generated assets
+# ----------------------------
+voice/tmp/
+voice/tts/
+voice/voices/
+voice/**/piper/
+voice/**/*.onnx
+voice/**/*.ort
+voice/**/*.bin
+voice/**/*.so
+voice/**/*.tar.gz
 
 # ----------------------------
 # GitHub / CI local overrides
 # ----------------------------
 .github/local/**
->>>>>>> origin/main
