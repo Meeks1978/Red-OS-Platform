@@ -9,10 +9,14 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from core.pillars import compute_pillars
 from core.governance import gate_execute
+from core.audit import append_audit_event
 
 RUNNING = True
 START_TS = time.time()
 LAST_HEARTBEAT_TS = 0.0
+LAST_PRESENCE_TS = 0.0
+LAST_AUDIT_TS = 0.0
+
 
 HOST = "0.0.0.0"
 PORT = 7070
@@ -35,7 +39,7 @@ class HealthHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        global LAST_PRESENCE_TS
+        global LAST_PRESENCE_TS, LAST_AUDIT_TS
         LAST_PRESENCE_TS = time.time()
         if self.path in ("/health", "/healthz"):
             payload = {
@@ -55,6 +59,7 @@ class HealthHandler(BaseHTTPRequestHandler):
                 start_ts=START_TS,
                 last_heartbeat_ts=LAST_HEARTBEAT_TS,
                 last_presence_ts=LAST_PRESENCE_TS,
+                last_audit_ts=LAST_AUDIT_TS,
                 host="127.0.0.1",
                 health_port=PORT,
             )
@@ -64,7 +69,7 @@ class HealthHandler(BaseHTTPRequestHandler):
             self._send(404, {"ok": False, "error": "not_found", "path": self.path})
 
     def do_POST(self):
-        global LAST_PRESENCE_TS
+        global LAST_PRESENCE_TS, LAST_AUDIT_TS
         LAST_PRESENCE_TS = time.time()
         if self.path != "/v1/execute":
             self._send(404, {"ok": False, "error": "not_found", "path": self.path})
@@ -74,11 +79,25 @@ class HealthHandler(BaseHTTPRequestHandler):
            start_ts=START_TS,
            last_heartbeat_ts=LAST_HEARTBEAT_TS,
            last_presence_ts=LAST_PRESENCE_TS,
+           last_audit_ts=LAST_AUDIT_TS,
            host="127.0.0.1",
            health_port=PORT,
         )
 
         allowed, gate = gate_execute(pillars_payload)
+
+
+        try:
+            ts, _h = append_audit_event({
+                "type": "execute_attempt",
+                "path": self.path,
+                "client": getattr(self, "client_address", None),
+                "allowed": allowed,
+                "gate": gate,
+            })
+            LAST_AUDIT_TS = ts
+        except Exception:
+            pass
 
         if not allowed:
             self._send(403, {
