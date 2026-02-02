@@ -1,0 +1,19 @@
+# Copy to: red/runtime/config.yaml (DO NOT commit config.yaml)
+# This file is a template for local node configuration.
+
+node:
+  id: "ai-control"
+  role: "brain"
+
+qdrant:
+  url: "http://ai-control:6333"
+
+ollama:
+  url: "http://ai-control:11434"
+
+runners:
+  ui_runner_url: "http://ai-laptop:7778"
+  system_runner_url: "http://ai-laptop:7777"
+
+tailscale:
+  enabled: true
